@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SolarIQ" />
+  <meta name="description" content="Pakistan's Smart Solar Monitoring App" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>SolarIQ — Smart Solar Monitor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: Georgia, serif; background: #050a14; color: #fff; min-height: 100vh; overflow-x: hidden; }
+    input, button { font-family: Georgia, serif; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #FFD700; border-radius: 2px; }
+
+    /* NAV */
+    .nav { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:rgba(5,10,20,0.98); border-bottom:1px solid rgba(255,215,0,0.15); position:sticky; top:0; z-index:100; }
+    .nav-logo { display:flex; align-items:center; gap:8px; }
+    .nav-logo-text { font-size:20px; font-weight:800; color:#FFD700; letter-spacing:3px; font-family:monospace; }
+    .nav-btns { display:flex; gap:8px; }
+    .btn-outline { padding:8px 18px; background:transparent; border:1px solid rgba(255,215,0,0.4); border-radius:8px; color:#FFD700; cursor:pointer; font-size:13px; }
+    .btn-gold { padding:8px 18px; background:linear-gradient(135deg,#FFD700,#FFA500); border:none; border-radius:8px; color:#000; font-weight:700; cursor:pointer; font-size:13px; }
+
+    /* HERO */
+    .hero { text-align:center; padding:60px 20px 40px; background:radial-gradient(ellipse at 50% 0%, rgba(255,215,0,0.08) 0%, transparent 65%); }
+    .hero-badge { font-size:11px; letter-spacing:5px; color:#FFD700; margin-bottom:14px; text-transform:uppercase; }
+    .hero-title { font-size:clamp(30px,6vw,60px); font-weight:900; line-height:1.1; margin-bottom:16px; background:linear-gradient(135deg,#fff 40%,#FFD700); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-sub { font-size:15px; color:#888; max-width:440px; margin:0 auto 28px; line-height:1.7; }
+    .hero-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn-hero-main { padding:13px 30px; background:linear-gradient(135deg,#FFD700,#FFA500); border:none; border-radius:10px; color:#000; font-weight:800; font-size:15px; cursor:pointer; }
+    .btn-hero-sec { padding:13px 30px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#fff; font-size:15px; cursor:pointer; }
+
+    /* FEATURES */
+    .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; padding:20px 20px 40px; max-width:900px; margin:0 auto; }
+    .feature-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:20px; }
+    .feature-icon { font-size:28px; margin-bottom:8px; }
+    .feature-title { font-weight:700; font-size:14px; color:#FFD700; margin-bottom:5px; }
+    .feature-desc { color:#666; font-size:12px; line-height:1.6; }
+
+    /* PRICING */
+    .pricing { padding:10px 18px 60px; max-width:900px; margin:0 auto; }
+    .section-badge { font-size:11px; letter-spacing:5px; color:#FFD700; text-transform:uppercase; text-align:center; margin-bottom:8px; }
+    .section-title { font-size:28px; font-weight:800; text-align:center; margin-bottom:30px; }
+    .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+    .plan-card { background:rgba(255,255,255,0.03); border:2px solid rgba(255,255,255,0.07); border-radius:16px; padding:22px; position:relative; transition:all 0.25s; }
+    .plan-card.popular { background:rgba(255,215,0,0.05); border-color:#FFD700; }
+    .plan-badge { position:absolute; top:-11px; left:50%; transform:translateX(-50%); background:#FFD700; color:#000; font-size:10px; font-weight:800; padding:3px 12px; border-radius:20px; letter-spacing:2px; white-space:nowrap; }
+    .plan-name { font-weight:800; font-size:15px; margin-bottom:4px; }
+    .plan-price { font-size:28px; font-weight:900; margin-bottom:14px; }
+    .plan-price span { font-size:13px; color:#555; font-weight:400; }
+    .plan-divider { border:none; border-top:1px solid rgba(255,255,255,0.06); margin-bottom:12px; }
+    .plan-feature { font-size:12px; padding:4px 0; color:#bbb; }
+    .plan-locked { font-size:12px; padding:4px 0; color:#333; }
+    .btn-plan { width:100%; margin-top:16px; padding:11px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; transition:opacity 0.2s; }
+    .btn-plan:active { opacity:0.8; }
+
+    /* AUTH */
+    .auth-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .auth-box { width:100%; max-width:380px; }
+    .auth-logo { text-align:center; margin-bottom:24px; }
+    .auth-logo-text { font-size:20px; font-weight:800; color:#FFD700; letter-spacing:3px; font-family:monospace; }
+    .auth-sub { color:#555; margin-top:5px; font-size:13px; }
+    .auth-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,215,0,0.15); border-radius:16px; padding:24px; }
+    .field-label { font-size:11px; color:#666; margin-bottom:4px; }
+    .field-input { width:100%; padding:10px 12px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-size:14px; outline:none; font-family:Georgia,serif; }
+    .field-input:focus { border-color:rgba(255,215,0,0.4); }
+    .field-wrap { margin-bottom:12px; }
+    .plan-selector { display:flex; gap:8px; }
+    .plan-btn { flex:1; padding:9px 4px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#555; cursor:pointer; font-size:12px; font-family:Georgia,serif; }
+    .plan-btn.active { border:2px solid #FFD700; background:rgba(255,215,0,0.1); color:#FFD700; font-weight:700; }
+    .btn-auth { width:100%; padding:13px; background:linear-gradient(135deg,#FFD700,#FFA500); border:none; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer; color:#000; margin-top:4px; font-family:Georgia,serif; }
+    .auth-switch { text-align:center; margin-top:14px; font-size:13px; color:#444; }
+    .auth-link { color:#FFD700; cursor:pointer; }
+    .demo-hint { margin-top:12px; padding:10px; background:rgba(255,215,0,0.05); border-radius:8px; font-size:12px; color:#555; text-align:center; }
+
+    /* APP */
+    .app-header { background:rgba(5,10,20,0.98); border-bottom:1px solid rgba(255,215,0,0.12); padding:11px 16px; display:flex; align-items:center; gap:8px; position:sticky; top:0; z-index:100; }
+    .app-logo { font-weight:800; font-size:16px; color:#FFD700; letter-spacing:2px; font-family:monospace; }
+    .plan-tag { font-size:10px; padding:2px 8px; border-radius:20px; }
+    .plan-tag.pro { background:rgba(255,215,0,0.12); color:#FFD700; }
+    .plan-tag.basic { background:rgba(0,180,216,0.12); color:#00b4d8; }
+    .header-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+    .header-output { text-align:right; }
+    .header-output-label { font-size:10px; color:#444; }
+    .header-output-val { font-size:16px; font-weight:700; color:#FFD700; }
+    .btn-logout { padding:5px 10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:6px; color:#444; cursor:pointer; font-size:11px; font-family:Georgia,serif; }
+    .username { font-size:12px; color:#444; }
+
+    /* TABS */
+    .tabs { display:flex; overflow-x:auto; background:rgba(0,0,0,0.5); border-bottom:1px solid rgba(255,215,0,0.07); -webkit-overflow-scrolling:touch; }
+    .tab-btn { flex:0 0 auto; padding:11px 15px; border:none; background:none; color:#444; border-bottom:2px solid transparent; cursor:pointer; font-size:12px; white-space:nowrap; font-family:Georgia,serif; }
+    .tab-btn.active { color:#FFD700; border-bottom-color:#FFD700; font-weight:700; }
+
+    /* CONTENT */
+    .content { padding:16px; max-width:760px; margin:0 auto; padding-bottom:40px; }
+
+    /* SETUP */
+    .section-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .section-card-title { font-weight:700; color:#FFD700; margin-bottom:10px; font-size:13px; }
+    .fields-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+    .success-banner { background:rgba(0,200,100,0.07); border:1px solid rgba(0,200,100,0.25); border-radius:10px; padding:10px 14px; margin-bottom:14px; color:#00c864; font-size:13px; }
+    .btn-row { display:flex; gap:10px; }
+    .btn-save { flex:1; padding:13px; background:linear-gradient(135deg,#FFD700,#FFA500); border:none; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; color:#000; font-family:Georgia,serif; }
+    .btn-demo { padding:13px 16px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:#fff; cursor:pointer; font-size:13px; font-family:Georgia,serif; }
+
+    /* WEATHER */
+    .weather-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+    .weather-card { background:rgba(255,255,255,0.04); border-radius:10px; padding:10px; text-align:center; }
+    .weather-icon { font-size:18px; }
+    .weather-val { font-weight:700; color:#FFD700; font-size:13px; }
+    .weather-label { font-size:10px; color:#444; }
+
+    /* KPI */
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:12px; }
+    .kpi-card { background:rgba(255,255,255,0.04); border-radius:12px; padding:14px; border-top:2px solid #FFD700; }
+    .kpi-icon { font-size:18px; }
+    .kpi-val { font-weight:800; font-size:17px; color:#FFD700; }
+    .kpi-label { font-size:12px; font-weight:600; }
+    .kpi-sub { font-size:10px; color:#444; }
+
+    /* EFFICIENCY BAR */
+    .eff-card { background:rgba(255,255,255,0.04); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .eff-row { display:flex; justify-content:space-between; margin-bottom:7px; font-size:13px; }
+    .eff-bar-bg { height:10px; background:rgba(255,255,255,0.07); border-radius:5px; }
+    .eff-bar-fill { height:100%; border-radius:5px; background:linear-gradient(90deg,#FFD700,#FFA500); transition:width 1s ease; }
+
+    /* AI */
+    .ai-request-card { background:rgba(255,165,0,0.05); border:1px solid rgba(255,165,0,0.12); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .ai-types-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-bottom:12px; }
+    .ai-type-btn { padding:9px 12px; border-radius:8px; cursor:pointer; text-align:left; font-size:12px; font-family:Georgia,serif; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:#666; }
+    .ai-type-btn.active { border:2px solid #FFD700; background:rgba(255,215,0,0.08); color:#FFD700; }
+    .ai-type-btn.locked { opacity:0.35; cursor:not-allowed; }
+    .btn-generate { width:100%; padding:13px; border:none; border-radius:10px; font-weight:700; font-size:15px; cursor:pointer; font-family:Georgia,serif; }
+    .btn-generate.pro { background:linear-gradient(135deg,#FFD700,#FFA500); color:#000; }
+    .btn-generate.basic { background:rgba(255,255,255,0.06); color:#444; cursor:not-allowed; }
+    .upgrade-notice { background:rgba(255,80,80,0.07); border:1px solid rgba(255,80,80,0.18); border-radius:8px; padding:10px; margin-bottom:12px; font-size:12px; color:#ff8888; }
+    .ai-result-card { background:rgba(255,255,255,0.03); border-radius:12px; padding:14px; min-height:140px; }
+    .ai-result-header { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+    .ai-result-name { font-weight:700; color:#FFD700; }
+    .ai-result-by { font-size:10px; color:#333; }
+    .ai-result-text { white-space:pre-wrap; line-height:1.8; font-size:13px; color:#ccc; }
+    .ai-placeholder { color:#333; text-align:center; padding:30px; font-size:13px; }
+    .ai-loading { text-align:center; padding:30px; color:#555; font-size:13px; }
+
+    /* BATTERY */
+    .battery-display { font-size:42px; font-weight:900; text-align:center; color:#00c864; }
+    .battery-bar-bg { height:11px; background:rgba(255,255,255,0.07); border-radius:6px; margin:10px 0; }
+    .battery-bar-fill { height:100%; width:72%; background:linear-gradient(90deg,#00c864,#00ff88); border-radius:6px; }
+    .battery-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center; font-size:12px; }
+    .battery-stat-val { color:#FFD700; font-weight:700; }
+    .battery-stat-label { color:#444; }
+    .calc-result { background:rgba(255,215,0,0.05); border:1px solid rgba(255,215,0,0.12); border-radius:10px; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center; }
+    .calc-val { font-size:20px; font-weight:800; color:#FFD700; }
+    .calc-label { font-size:11px; color:#555; }
+    .range-label { font-size:12px; color:#555; margin-bottom:4px; }
+    .range-input { width:100%; accent-color:#FFD700; }
+
+    /* HISTORY */
+    .history-table { width:100%; border-collapse:collapse; font-size:12px; }
+    .history-table th { padding:9px 8px; text-align:left; color:#FFD700; background:rgba(255,215,0,0.07); }
+    .history-table td { padding:8px; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .td-gold { color:#FFD700; }
+    .td-green { color:#00c864; }
+    .empty-state { text-align:center; color:#333; padding:50px; font-size:13px; }
+
+    /* SUMMARY TABLE */
+    .summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; }
+    .summary-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .summary-key { color:#444; }
+    .summary-val { font-weight:600; }
+
+    /* INSTALL BANNER */
+    .install-banner { position:fixed; bottom:0; left:0; right:0; background:rgba(5,10,20,0.97); border-top:1px solid rgba(255,215,0,0.2); padding:14px 18px; display:flex; align-items:center; gap:12px; z-index:200; }
+    .install-text { flex:1; }
+    .install-title { font-weight:700; color:#FFD700; font-size:14px; }
+    .install-sub { color:#666; font-size:12px; }
+    .btn-install { padding:9px 18px; background:linear-gradient(135deg,#FFD700,#FFA500); border:none; border-radius:8px; color:#000; font-weight:700; cursor:pointer; font-size:13px; white-space:nowrap; font-family:Georgia,serif; }
+    .btn-dismiss { padding:9px 12px; background:transparent; border:none; color:#444; cursor:pointer; font-size:18px; }
+
+    /* FOOTER */
+    .footer { text-align:center; padding:18px; border-top:1px solid rgba(255,255,255,0.05); color:#333; font-size:11px; }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let state = {
+  screen: 'landing', // landing | login | signup | app
+  user: null,
+  tab: 'Setup',
+  config: {
+    cityName:'', lat:'', lng:'', installDate:'',
+    numPanels:'', panelWattage:'', tiltAngle:'', orientation:'South',
+    inverterBrand:'', inverterCapacity:'', inverterType:'On-Grid', expectedDaily:'',
+    monthlyBill:'', avgDailyConsumption:'', peakLoad:'', tariffRate:'',
+    batteryBrand:'', batteryCapacity:'', batteryUnits:''
+  },
+  saved: false,
+  weather: null,
+  solar: null,
+  aiReport: '',
+  aiLoading: false,
+  analysisType: 'daily',
+  backupHours: 8,
+  dod: 80,
+  dailyConsumption: '',
+  history: [],
+  authEmail: '', authPassword: '', authName: '', authPlan: 'Pro',
+  installPrompt: null,
+  showInstall: false,
+  hoveredPlan: null
+};
+
+const DEMO = {
+  cityName:'Lahore', lat:'31.5204', lng:'74.3587', installDate:'2024-01-15',
+  numPanels:'10', panelWattage:'400', tiltAngle:'25', orientation:'South',
+  inverterBrand:'Huawei SUN2000', inverterCapacity:'5', inverterType:'On-Grid', expectedDaily:'18',
+  monthlyBill:'8500', avgDailyConsumption:'15', peakLoad:'3.5', tariffRate:'45',
+  batteryBrand:'Pylontech', batteryCapacity:'7.2', batteryUnits:'2'
+};
+
+const PLANS = [
+  { name:'Basic', price:'Rs 1,500', color:'#00b4d8', features:['Live Dashboard','Weather Integration','Battery Calculator','30-Day History','Email Support'], locked:['AI Reports','ROI Analysis','Priority Support'] },
+  { name:'Pro', price:'Rs 3,000', color:'#FFD700', popular:true, features:['Everything in Basic','🤖 AI Reports','ROI & Savings Analysis','Maintenance Alerts','WhatsApp Support'], locked:['Multi-System','White Label'] },
+  { name:'Business', price:'Rs 8,000', color:'#ff6b6b', features:['Everything in Pro','Up to 5 Systems','Admin Dashboard','Custom Branding','Priority Support'], locked:[] }
+];
+
+const ANALYSIS_TYPES = [
+  {value:'daily', label:'📊 Daily Performance Report'},
+  {value:'improvements', label:'🔧 Suggest System Improvements'},
+  {value:'weather', label:'🌤 Weather Impact Analysis'},
+  {value:'savings', label:'💰 Savings & ROI Analysis'},
+  {value:'maintenance', label:'🛠 Maintenance Recommendations'},
+  {value:'battery', label:'🔋 Battery/Backup Requirements'},
+];
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+function setState(updates) {
+  Object.assign(state, updates);
+  render();
+}
+
+function calcSolar() {
+  const c = state.config;
+  if (!c.numPanels || !c.panelWattage) return null;
+  const capacity = (parseInt(c.numPanels) * parseInt(c.panelWattage)) / 1000;
+  const w = state.weather;
+  const peakSunHours = w ? Math.max(2, 7 - (w.cloud_cover||50)/20) : 5;
+  const efficiency = w ? (1 - (w.cloud_cover||30)/200) : 0.85;
+  return {
+    actual: (capacity * peakSunHours * efficiency).toFixed(2),
+    expected: c.expectedDaily || (capacity * 5).toFixed(2),
+    capacity,
+    peakSunHours: peakSunHours.toFixed(1),
+    efficiency: (efficiency * 100).toFixed(0)
+  };
+}
+
+async function fetchWeather() {
+  const {lat, lng} = state.config;
+  if (!lat || !lng) return;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,uv_index,cloud_cover&timezone=auto`);
+    const d = await r.json();
+    state.weather = d.current;
+    state.solar = calcSolar();
+    render();
+  } catch(e) {}
+}
+
+function batteryCalc() {
+  const dc = parseFloat(state.dailyConsumption || state.config.avgDailyConsumption || 15);
+  const needed = (dc / 24) * state.backupHours;
+  return { total: (needed/(state.dod/100)).toFixed(2), needed: needed.toFixed(2) };
+}
+
+function addHistory() {
+  const solar = state.solar;
+  if (!solar) return;
+  const today = new Date().toLocaleDateString('en-PK');
+  if (state.history.find(h => h.date === today)) return;
+  const saving = (parseFloat(solar.actual) * parseFloat(state.config.tariffRate||45)).toFixed(0);
+  state.history = [...state.history, {
+    date: today, output: solar.actual, expected: solar.expected,
+    efficiency: solar.efficiency, saving,
+    status: parseFloat(solar.actual) >= parseFloat(solar.expected)*0.9 ? '✅ Good' : '⚠️ Low'
+  }].slice(-30);
+}
+
+async function generateReport() {
+  if (state.aiLoading) return;
+  const isPro = ['Pro','Business'].includes(state.user?.plan);
+  if (!isPro) { setState({aiReport:'🔒 AI Reports require Pro or Business plan. Please upgrade.'}); return; }
+  if (!state.saved) { setState({aiReport:'⚙️ Please save your system configuration first.'}); return; }
+  setState({aiLoading:true, aiReport:''});
+  const s = state.solar; const w = state.weather; const c = state.config;
+  const saving = s ? (parseFloat(s.actual)*parseFloat(c.tariffRate||45)).toFixed(0) : '--';
+  const co2 = s ? (parseFloat(s.actual)*0.71).toFixed(2) : '--';
+  const label = ANALYSIS_TYPES.find(a=>a.value===state.analysisType)?.label || state.analysisType;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system:'You are SolarIQ AI, an expert solar energy analyst for Pakistan. Give detailed actionable insights with emojis and clear sections.',
+        messages:[{role:'user', content:`Perform a "${label}" for:\n- Location: ${c.cityName} (${c.lat},${c.lng})\n- System: ${c.numPanels}×${c.panelWattage}W = ${s?.capacity} kW\n- Inverter: ${c.inverterBrand} ${c.inverterCapacity}kW (${c.inverterType})\n- Output: ${s?.actual} kWh (Expected: ${s?.expected})\n- Efficiency: ${s?.efficiency}%\n- Weather: ${w?.temperature_2m}°C, Cloud: ${w?.cloud_cover}%\n- Battery: ${c.batteryBrand||'None'} ${c.batteryCapacity}kWh×${c.batteryUnits}\n- Tariff: Rs${c.tariffRate}/kWh | Saving: Rs${saving} | CO₂: ${co2}kg\n\nProvide detailed actionable analysis.`}]
+      })
+    });
+    const data = await res.json();
+    setState({aiReport: data.content?.map(c=>c.text||'').join('') || 'No response.', aiLoading:false});
+  } catch { setState({aiReport:'❌ Error generating report. Please try again.', aiLoading:false}); }
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  if (state.screen === 'landing') app.innerHTML = renderLanding();
+  else if (state.screen === 'login') app.innerHTML = renderAuth('login');
+  else if (state.screen === 'signup') app.innerHTML = renderAuth('signup');
+  else if (state.screen === 'app') app.innerHTML = renderApp();
+  bindEvents();
+}
+
+function renderLanding() {
+  return `
+    <div class="nav">
+      <div class="nav-logo"><span style="font-size:22px">☀️</span><span class="nav-logo-text">SOLARIQ</span></div>
+      <div class="nav-btns">
+        <button class="btn-outline" onclick="go('login')">Login</button>
+        <button class="btn-gold" onclick="go('signup')">Get Started</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-badge">Pakistan's Smart Solar Monitor</div>
+      <h1 class="hero-title">Monitor Solar.<br>Maximize Savings.</h1>
+      <p class="hero-sub">AI-powered monitoring with live weather, performance tracking, and intelligent recommendations built for Pakistan.</p>
+      <div class="hero-btns">
+        <button class="btn-hero-main" onclick="go('signup')">🚀 Start Free Trial</button>
+        <button class="btn-hero-sec" onclick="go('login')">▶ View Demo</button>
+      </div>
+    </div>
+    <div class="features">
+      ${[['📡','Live Monitoring','Real-time solar output with live weather from your exact location'],
+         ['🤖','AI Analysis','Claude-powered reports with actionable recommendations'],
+         ['💰','Savings Tracker','Track Rs saved daily, monthly, and calculate ROI'],
+         ['🔋','Battery Manager','Monitor battery health and calculate backup requirements']
+        ].map(([i,t,d])=>`<div class="feature-card"><div class="feature-icon">${i}</div><div class="feature-title">${t}</div><div class="feature-desc">${d}</div></div>`).join('')}
+    </div>
+    <div class="pricing">
+      <div class="section-badge">Pricing</div>
+      <h2 class="section-title">Choose Your Plan</h2>
+      <div class="plans">
+        ${PLANS.map(p=>`
+          <div class="plan-card ${p.popular?'popular':''}" style="border-color:${p.popular?p.color:'rgba(255,255,255,0.07)'}">
+            ${p.popular?'<div class="plan-badge">POPULAR</div>':''}
+            <div class="plan-name" style="color:${p.color}">${p.name}</div>
+            <div class="plan-price">${p.price}<span>/mo</span></div>
+            <hr class="plan-divider">
+            ${p.features.map(f=>`<div class="plan-feature">✅ ${f}</div>`).join('')}
+            ${p.locked.map(f=>`<div class="plan-locked">🔒 ${f}</div>`).join('')}
+            <button class="btn-plan" style="background:${p.popular?`linear-gradient(135deg,${p.color},#FFA500)`:'rgba(255,255,255,0.07)'};border:${p.popular?'none':`1px solid ${p.color}`};color:${p.popular?'#000':p.color}" onclick="go('signup')">Get Started</button>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="footer">© 2025 SolarIQ Pakistan — Smart Solar Monitoring</div>
+    ${state.showInstall ? `<div class="install-banner"><div style="font-size:28px">☀️</div><div class="install-text"><div class="install-title">Install SolarIQ App</div><div class="install-sub">Add to home screen for quick access</div></div><button class="btn-install" onclick="installApp()">Install</button><button class="btn-dismiss" onclick="dismissInstall()">✕</button></div>` : ''}
+  `;
+}
+
+function renderAuth(mode) {
+  return `
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="auth-logo">
+          <div style="font-size:36px">☀️</div>
+          <div class="auth-logo-text">SOLARIQ</div>
+          <div class="auth-sub">${mode==='login'?'Welcome back':'Create your account'}</div>
+        </div>
+        <div class="auth-card">
+          ${mode==='signup'?`<div class="field-wrap"><div class="field-label">Full Name</div><input class="field-input" id="authName" placeholder="Muhammad Ali" value="${state.authName}" oninput="state.authName=this.value"></div>`:''}
+          <div class="field-wrap"><div class="field-label">Email</div><input class="field-input" id="authEmail" type="email" placeholder="you@example.com" value="${state.authEmail}" oninput="state.authEmail=this.value"></div>
+          <div class="field-wrap" style="margin-bottom:${mode==='signup'?'12px':'16px'}"><div class="field-label">Password</div><input class="field-input" id="authPass" type="password" placeholder="••••••••" value="${state.authPassword}" oninput="state.authPassword=this.value"></div>
+          ${mode==='signup'?`<div class="field-wrap"><div class="field-label" style="margin-bottom:8px">Select Plan</div><div class="plan-selector">${['Basic','Pro','Business'].map(p=>`<button class="plan-btn ${state.authPlan===p?'active':''}" onclick="setState({authPlan:'${p}'})">${p}</button>`).join('')}</div></div>`:''}
+          <button class="btn-auth" onclick="doAuth('${mode}')">${mode==='login'?'🔐 Login':'🚀 Create Account'}</button>
+          <div class="auth-switch">${mode==='login'?'No account? ':'Have an account? '}<span class="auth-link" onclick="go('${mode==='login'?'signup':'login'}')">${mode==='login'?'Sign up free':'Login'}</span></div>
+          ${mode==='login'?'<div class="demo-hint">💡 Demo: enter any email & password</div>':''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderApp() {
+  const isPro = ['Pro','Business'].includes(state.user?.plan);
+  const solar = state.solar;
+  const saving = solar ? (parseFloat(solar.actual)*parseFloat(state.config.tariffRate||45)).toFixed(0) : '--';
+  const co2 = solar ? (parseFloat(solar.actual)*0.71).toFixed(2) : '--';
+  const TABS = ['Setup','Dashboard','AI Report','Battery','History'];
+  const ICONS = {Setup:'⚙️',Dashboard:'📊','AI Report':'🤖',Battery:'🔋',History:'📅'};
+
+  return `
+    <div class="app-header">
+      <span style="font-size:20px">☀️</span>
+      <span class="app-logo">SOLARIQ</span>
+      <span class="plan-tag ${isPro?'pro':'basic'}">${state.user?.plan}</span>
+      ${state.saved && solar ? `<div class="header-right"><div class="header-output"><div class="header-output-label">Today</div><div class="header-output-val">${solar.actual} kWh</div></div></div>` : ''}
+      <div class="header-right" style="${state.saved&&solar?'margin-left:12px':'margin-left:auto'}">
+        <span class="username">👤 ${state.user?.name||state.user?.email?.split('@')[0]||'User'}</span>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="tabs">
+      ${TABS.map(t=>`<button class="tab-btn ${state.tab===t?'active':''}" onclick="setState({tab:'${t}'})">${ICONS[t]} ${t}</button>`).join('')}
+    </div>
+    <div class="content">
+      ${state.tab==='Setup' ? renderSetup() : ''}
+      ${state.tab==='Dashboard' ? renderDashboard(solar, saving, co2) : ''}
+      ${state.tab==='AI Report' ? renderAI(isPro) : ''}
+      ${state.tab==='Battery' ? renderBattery() : ''}
+      ${state.tab==='History' ? renderHistory() : ''}
+    </div>
+  `;
+}
+
+function renderSetup() {
+  const c = state.config;
+  const sections = [
+    {title:'📍 Location', fields:[{k:'cityName',l:'City Name',t:'text'},{k:'lat',l:'Latitude',t:'number'},{k:'lng',l:'Longitude',t:'number'}]},
+    {title:'☀️ Panels', fields:[{k:'numPanels',l:'No. of Panels',t:'number'},{k:'panelWattage',l:'Wattage (W)',t:'number'},{k:'expectedDaily',l:'Expected Daily (kWh)',t:'number'}]},
+    {title:'⚡ Inverter', fields:[{k:'inverterBrand',l:'Brand/Model',t:'text'},{k:'inverterCapacity',l:'Capacity (kW)',t:'number'}]},
+    {title:'🏠 Load', fields:[{k:'monthlyBill',l:'Monthly Bill (Rs)',t:'number'},{k:'avgDailyConsumption',l:'Daily Use (kWh)',t:'number'},{k:'tariffRate',l:'Tariff (Rs/kWh)',t:'number'}]},
+    {title:'🔋 Battery', fields:[{k:'batteryBrand',l:'Brand',t:'text'},{k:'batteryCapacity',l:'Capacity (kWh)',t:'number'},{k:'batteryUnits',l:'Units',t:'number'}]},
+  ];
+  return `
+    ${state.saved?'<div class="success-banner">✅ Saved! Go to Dashboard to monitor your system.</div>':''}
+    ${sections.map(s=>`
+      <div class="section-card">
+        <div class="section-card-title">${s.title}</div>
+        <div class="fields-grid">
+          ${s.fields.map(f=>`<div><div class="field-label">${f.l}</div><input class="field-input" type="${f.t}" value="${c[f.k]||''}" data-key="${f.k}" oninput="updateConfig('${f.k}',this.value)"></div>`).join('')}
+        </div>
+      </div>`).join('')}
+    <div class="btn-row">
+      <button class="btn-save" onclick="saveConfig()">💾 Save Configuration</button>
+      <button class="btn-demo" onclick="loadDemo()">🔄 Demo</button>
+    </div>
+  `;
+}
+
+function renderDashboard(solar, saving, co2) {
+  if (!state.saved) return '<div class="empty-state">⚙️ Configure your system in Setup tab first.</div>';
+  const w = state.weather;
+  return `
+    ${w ? `<div class="weather-grid">
+      ${[['🌡️',`${w.temperature_2m}°C`,'Temp'],['💧',`${w.relative_humidity_2m}%`,'Humidity'],['💨',`${w.wind_speed_10m}km/h`,'Wind'],['☀️',`UV ${w.uv_index}`,'UV']].map(([i,v,l])=>`<div class="weather-card"><div class="weather-icon">${i}</div><div class="weather-val">${v}</div><div class="weather-label">${l}</div></div>`).join('')}
+    </div>` : '<div style="text-align:center;color:#444;padding:16px;font-size:12px">⏳ Loading weather...</div>'}
+    ${solar ? `
+    <div class="kpi-grid">
+      ${[['⚡',`${solar.actual} kWh`,'Today Output',`Exp: ${solar.expected}`],['💰',`Rs ${saving}`,'Saved Today',`@Rs${state.config.tariffRate}/kWh`],['🌱',`${co2}kg`,'CO₂ Saved','Today'],['📈',`${solar.efficiency}%`,'Efficiency',`${solar.peakSunHours}h sun`]].map(([i,v,l,s])=>`<div class="kpi-card"><div class="kpi-icon">${i}</div><div class="kpi-val">${v}</div><div class="kpi-label">${l}</div><div class="kpi-sub">${s}</div></div>`).join('')}
+    </div>
+    <div class="eff-card">
+      <div class="eff-row"><span>System Efficiency</span><span style="color:#FFD700;font-weight:700">${solar.efficiency}%</span></div>
+      <div class="eff-bar-bg"><div class="eff-bar-fill" style="width:${solar.efficiency}%"></div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-title">⚙️ System Summary</div>
+      <div class="summary-grid">
+        ${[['Location',state.config.cityName||'—'],['Panels',`${state.config.numPanels}×${state.config.panelWattage}W`],['Capacity',`${solar.capacity} kW`],['Inverter',state.config.inverterBrand||'—'],['Type',state.config.inverterType],['Battery',state.config.batteryBrand||'Not installed']].map(([k,v])=>`<div class="summary-row"><span class="summary-key">${k}</span><span class="summary-val">${v}</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+}
+
+function renderAI(isPro) {
+  return `
+    <div class="ai-request-card">
+      <div class="section-card-title">🤖 AI Analysis Request</div>
+      ${!isPro?'<div class="upgrade-notice">🔒 AI Reports available on Pro & Business plans only.</div>':''}
+      <div class="ai-types-grid">
+        ${ANALYSIS_TYPES.map(a=>`<button class="ai-type-btn ${state.analysisType===a.value?'active':''} ${!isPro?'locked':''}" onclick="${isPro?`setState({analysisType:'${a.value}'})`:'void(0)'}">${a.label}</button>`).join('')}
+      </div>
+      <button class="btn-generate ${isPro?'pro':'basic'}" onclick="${isPro?'generateReport()':'void(0)'}">${state.aiLoading?'⏳ Generating...':isPro?'🚀 Generate AI Report':'🔒 Upgrade to Pro'}</button>
+    </div>
+    <div class="ai-result-card">
+      <div class="ai-result-header"><span style="font-size:22px">🤖</span><div><div class="ai-result-name">SolarIQ AI</div><div class="ai-result-by">POWERED BY CLAUDE</div></div></div>
+      ${state.aiLoading?'<div class="ai-loading">⏳ Analyzing your solar system...</div>':''}
+      ${!state.aiLoading&&!state.aiReport?'<div class="ai-placeholder">Select an analysis type and click Generate.</div>':''}
+      ${!state.aiLoading&&state.aiReport?`<div class="ai-result-text">${state.aiReport}</div>`:''}
+    </div>
+  `;
+}
+
+function renderBattery() {
+  const c = state.config;
+  const r = batteryCalc();
+  return `
+    ${c.batteryBrand && state.saved ? `
+    <div class="section-card">
+      <div class="section-card-title">🔋 ${c.batteryBrand}</div>
+      <div class="battery-display">72%</div>
+      <div style="text-align:center;color:#555;font-size:12px">State of Charge</div>
+      <div class="battery-bar-bg"><div class="battery-bar-fill"></div></div>
+      <div class="battery-stats">
+        <div><div class="battery-stat-val">${c.batteryBrand}</div><div class="battery-stat-label">Brand</div></div>
+        <div><div class="battery-stat-val">${parseFloat(c.batteryCapacity||0)*parseInt(c.batteryUnits||1)} kWh</div><div class="battery-stat-label">Total</div></div>
+        <div><div class="battery-stat-val">${c.batteryUnits||0}</div><div class="battery-stat-label">Units</div></div>
+      </div>
+    </div>` : ''}
+    <div class="section-card">
+      <div class="section-card-title">⚡ Battery Calculator</div>
+      <div class="field-wrap"><div class="field-label">Daily Consumption (kWh)</div><input class="field-input" type="number" placeholder="${c.avgDailyConsumption||'15'}" value="${state.dailyConsumption}" oninput="state.dailyConsumption=this.value;render()"></div>
+      <div style="margin-bottom:12px"><div class="range-label">Backup Hours: <strong style="color:#FFD700">${state.backupHours}h</strong></div><input type="range" class="range-input" min="1" max="24" value="${state.backupHours}" oninput="state.backupHours=this.value;render()"></div>
+      <div style="margin-bottom:16px"><div class="range-label">Depth of Discharge: <strong style="color:#FFD700">${state.dod}%</strong></div><input type="range" class="range-input" min="50" max="100" value="${state.dod}" oninput="state.dod=this.value;render()"></div>
+      <div class="calc-result">
+        <div><div class="calc-val">${r.needed} kWh</div><div class="calc-label">Energy Needed</div></div>
+        <div><div class="calc-val">${r.total} kWh</div><div class="calc-label">Battery Required</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHistory() {
+  return `
+    <div class="section-card-title" style="margin-bottom:14px">📅 Performance Log</div>
+    ${state.history.length===0 ? '<div class="empty-state">No history yet. Visit Dashboard first.</div>' : `
+    <div style="overflow-x:auto">
+      <table class="history-table">
+        <thead><tr>${['Date','Output','Expected','Eff%','Saving','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${state.history.map(r=>`<tr><td>${r.date}</td><td class="td-gold">${r.output}</td><td>${r.expected}</td><td>${r.efficiency}%</td><td class="td-green">Rs${r.saving}</td><td>${r.status}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`}
+  `;
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────────────────
+function go(screen) { setState({screen}); }
+
+function doAuth(mode) {
+  setState({screen:'app', user:{email:state.authEmail, name:state.authName, plan:state.authPlan||'Pro'}});
+}
+
+function doLogout() {
+  setState({screen:'landing', user:null, saved:false, config:{cityName:'',lat:'',lng:'',installDate:'',numPanels:'',panelWattage:'',tiltAngle:'',orientation:'South',inverterBrand:'',inverterCapacity:'',inverterType:'On-Grid',expectedDaily:'',monthlyBill:'',avgDailyConsumption:'',peakLoad:'',tariffRate:'',batteryBrand:'',batteryCapacity:'',batteryUnits:''}, weather:null, solar:null, aiReport:'', history:[]});
+}
+
+function updateConfig(key, value) {
+  state.config[key] = value;
+}
+
+function saveConfig() {
+  state.saved = true;
+  state.solar = calcSolar();
+  addHistory();
+  fetchWeather();
+  render();
+}
+
+function loadDemo() {
+  state.config = {...DEMO};
+  state.saved = true;
+  state.solar = calcSolar();
+  state.tab = 'Dashboard';
+  addHistory();
+  fetchWeather();
+  render();
+}
+
+function dismissInstall() { setState({showInstall:false}); }
+
+function installApp() {
+  if (state.installPrompt) {
+    state.installPrompt.prompt();
+    state.installPrompt.userChoice.then(()=>{ state.installPrompt=null; setState({showInstall:false}); });
+  }
+}
+
+function bindEvents() {}
+
+// ── PWA INSTALL ────────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  state.installPrompt = e;
+  state.showInstall = true;
+  render();
+});
+
+// ── SERVICE WORKER ─────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
